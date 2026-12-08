@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Kaizad Contractor · Creative developer, South Bombay</title>
+  <meta name="description" content="Portfolio of Kaizad Contractor, a creative developer from Colaba. Ride a scooter through South Bombay, from the Gateway of India to the Queen's Necklace." />
+  <meta name="theme-color" content="#1c1916" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f2c230'/%3E%3Cpath d='M8 26V14q0-6 8-8q8 2 8 8v12h-5v-8q0-3-3-4q-3 1-3 4v8z' fill='%231c1916'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-label="A 3D ride through South Bombay"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- loader -->
+  <div id="loader" class="loader" role="status" aria-live="polite">
+    <svg class="loader-gateway" viewBox="0 0 120 90" aria-hidden="true">
+      <path pathLength="1" d="M6 86V30h4v-8h8v8h4V22h8v8h60v-8h8v8h4v-8h8v8h4v56H78V52q0-14-18-20q-18 6-18 20v34z" />
+    </svg>
+    <p class="loader-line"><span class="loader-label">Loading South Bombay</span> <span id="loaderPct">0%</span></p>
+    <p class="loader-sub" id="loaderStep">Laying the road from Apollo Bunder</p>
+  </div>
+
+  <!-- start screen -->
+  <section id="intro" class="intro" aria-labelledby="introName">
+    <p class="eyebrow">Portfolio · Bombay 400 005</p>
+    <h1 id="introName" class="intro-name"><span>Kaizad</span> <em>Contractor</em></h1>
+    <p class="intro-role">Creative developer. I build websites you can ride through. This one goes from the Gateway to the Queen's Necklace.</p>
+    <div class="intro-actions">
+      <button id="startSound" class="btn btn-primary" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" /></svg>
+        Kick-start with sound
+      </button>
+      <button id="startSilent" class="btn btn-ghost" type="button">Ride in silence</button>
+    </div>
+    <p class="intro-foot">Best on a desktop with sound. Scroll, swipe or use the arrow keys.</p>
+  </section>
+
+  <!-- HUD -->
+  <header class="hud-top" id="hud">
+    <a class="brand" href="#" id="brand" aria-label="Back to the start">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text"><strong>Kaizad Contractor</strong><span>Creative developer · Colaba</span></span>
+    </a>
+    <nav class="hud-actions" aria-label="Ride controls">
+      <button class="chip" id="autoBtn" type="button" aria-pressed="false"><span class="chip-dot"></span><span class="chip-label">Auto-ride</span></button>
+      <button class="chip" id="soundBtn" type="button" aria-pressed="false" aria-label="Toggle sound">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="chip-label">Sound</span>
+      </button>
+      <button class="chip chip-route" id="routeBtn" type="button" aria-expanded="false" aria-controls="routeMenu">
+        <span class="chip-label">Route</span><span class="route-no">1</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="stamp" id="stamp" aria-live="polite">
+    <span class="stamp-no" id="stampNo">01</span>
+    <span class="stamp-body"><span class="stamp-name" id="stampName">Apollo Bunder</span><span class="stamp-coord" id="stampCoord">18.9220° N · 72.8347° E</span></span>
+  </div>
+
+  <div id="cards" class="cards"></div>
+
+  <div class="caption" id="caption" aria-live="polite"></div>
+
+  <div class="hint" id="hint">
+    <span class="hint-mouse" aria-hidden="true"><i></i></span>
+    <span class="hint-text">Scroll to ride</span>
+    <span class="hint-keys"><kbd>↑</kbd><kbd>↓</kbd> ride <kbd>←</kbd><kbd>→</kbd> weave <kbd>H</kbd> horn</span>
+  </div>
+
+  <aside class="map" id="map" aria-label="Route map">
+    <svg id="mapSvg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"></svg>
+    <p class="map-label"><span id="mapStop">Apollo Bunder</span><span id="mapKm">0.0 km</span></p>
+  </aside>
+
+  <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+  <!-- route board (menu) -->
+  <div id="routeMenu" class="route-menu" hidden>
+    <div class="route-board" role="dialog" aria-modal="true" aria-labelledby="routeTitle">
+      <div class="route-head">
+        <span class="route-num">1</span>
+        <div>
+          <p class="route-ltd">LTD · Limited stops</p>
+          <h2 id="routeTitle">Apollo Bunder <span>⟶</span> Nariman Point</h2>
+        </div>
+        <button class="route-close" id="routeClose" type="button" aria-label="Close route">×</button>
+      </div>
+      <ol class="route-stops" id="routeStops"></ol>
+      <p class="route-foot">Tap a stop to ride there. Fare: free. Standing room only.</p>
+    </div>
+  </div>
+
+  <!-- project modal -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-inner" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close project">×</button>
+      <figure class="modal-poster"><img id="modalImg" alt="" /></figure>
+      <div class="modal-body">
+        <p class="modal-meta" id="modalMeta"></p>
+        <h2 id="modalTitle"></h2>
+        <p class="modal-summary" id="modalSummary"></p>
+        <dl class="modal-facts" id="modalFacts"></dl>
+        <div class="modal-nav">
+          <button class="btn btn-ghost btn-small" id="modalPrev" type="button">← Previous</button>
+          <button class="btn btn-ghost btn-small" id="modalNext" type="button">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">This portfolio is a 3D ride and needs JavaScript and WebGL.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
